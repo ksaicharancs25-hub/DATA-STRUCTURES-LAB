@@ -1,0 +1,138 @@
+Design your implementation of the linked list. You can choose to use a singly or doubly linked list.
+A node in a singly linked list should have two attributes: val and next. val is the value of the current node, and next is a pointer/reference to the next node.
+If you want to use the doubly linked list, you will need one more attribute prev to indicate the previous node in the linked list. Assume all nodes in the linked list are 0-indexed.
+
+Implement the MyLinkedList class:
+MyLinkedList() Initializes the MyLinkedList object.
+int get(int index) Get the value of the indexth node in the linked list. If the index is invalid, return -1.
+void addAtHead(int val) Add a node of value val before the first element of the linked list. After the insertion, the new node will be the first node of the linked list.
+void addAtTail(int val) Append a node of value val as the last element of the linked list.
+void addAtIndex(int index, int val) Add a node of value val before the indexth node in the linked list. If index equals the length of the linked list, the node will be appended to the end of the linked list. If index is greater than the length, the node will not be inserted.
+void deleteAtIndex(int index) Delete the indexth node in the linked list, if the index is valid.
+
+CODE:
+typedef struct Node {
+    int val;
+    struct Node *next;
+    struct Node *prev;
+} Node;
+
+typedef struct {
+    Node *head;
+    Node *tail;
+    int size;
+} MyLinkedList;
+
+MyLinkedList* myLinkedListCreate() {
+    return calloc(1, sizeof(MyLinkedList));
+}
+
+Node* getNode(MyLinkedList* obj, int index) {
+    Node* p;
+
+    if (index < obj->size / 2) {
+        p = obj->head;
+        for (int i = 0; i < index; i++)
+            p = p->next;
+    } else {
+        p = obj->tail;
+        for (int i = obj->size - 1; i > index; i--)
+            p = p->prev;
+    }
+    return p;
+}
+
+int myLinkedListGet(MyLinkedList* obj, int index) {
+    if (index < 0 || index >= obj->size)
+        return -1;
+
+    return getNode(obj, index)->val;
+}
+
+void myLinkedListAddAtHead(MyLinkedList* obj, int val) {
+    Node* n = malloc(sizeof(Node));
+    n->val = val;
+    n->prev = NULL;
+    n->next = obj->head;
+
+    if (obj->head)
+        obj->head->prev = n;
+    else
+        obj->tail = n;
+
+    obj->head = n;
+    obj->size++;
+}
+
+void myLinkedListAddAtTail(MyLinkedList* obj, int val) {
+    Node* n = malloc(sizeof(Node));
+    n->val = val;
+    n->next = NULL;
+    n->prev = obj->tail;
+
+    if (obj->tail)
+        obj->tail->next = n;
+    else
+        obj->head = n;
+
+    obj->tail = n;
+    obj->size++;
+}
+
+void myLinkedListAddAtIndex(MyLinkedList* obj, int index, int val) {
+    if (index > obj->size)
+        return;
+
+    if (index <= 0) {
+        myLinkedListAddAtHead(obj, val);
+        return;
+    }
+
+    if (index == obj->size) {
+        myLinkedListAddAtTail(obj, val);
+        return;
+    }
+
+    Node* p = getNode(obj, index);
+    Node* n = malloc(sizeof(Node));
+
+    n->val = val;
+    n->next = p;
+    n->prev = p->prev;
+    p->prev->next = n;
+    p->prev = n;
+
+    obj->size++;
+}
+
+void myLinkedListDeleteAtIndex(MyLinkedList* obj, int index) {
+    if (index < 0 || index >= obj->size)
+        return;
+
+    Node* p = getNode(obj, index);
+
+    if (p->prev)
+        p->prev->next = p->next;
+    else
+        obj->head = p->next;
+
+    if (p->next)
+        p->next->prev = p->prev;
+    else
+        obj->tail = p->prev;
+
+    free(p);
+    obj->size--;
+}
+
+void myLinkedListFree(MyLinkedList* obj) {
+    Node* p = obj->head;
+
+    while (p) {
+        Node* temp = p;
+        p = p->next;
+        free(temp);
+    }
+
+    free(obj);
+}
